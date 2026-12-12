@@ -36,7 +36,7 @@ export default defineConfig({
       },
       workbox: {
         cacheId: "simple-diary",
-        globPatterns: ["**/*.{js,css,html}"],
+        globPatterns: ["**/*.{js,css,html,jpg}"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/version\.json$/, /^\/api\//],
         cleanupOutdatedCaches: true,

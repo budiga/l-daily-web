@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { DiaryCover } from "./components/DiaryCover";
+import { Icon } from "./components/Icon";
 import { DiaryList } from "./components/DiaryList";
 import { DiaryEditor } from "./components/DiaryEditor";
 import { BackupActions } from "./components/BackupActions";
@@ -11,6 +13,33 @@ import { createBackup, parseBackup } from "./utils/backup";
 import { localDate } from "./utils/date";
 import { uuid } from "./utils/uuid";
 import { parseTheme } from "./utils/theme";
+
+const brand = (
+  <div className="brand">
+    <svg aria-hidden="true" viewBox="0 0 48 44" className="w-8 md:w-11">
+      <path
+        fill="currentColor"
+        d="M22.8 9C18 5 11 4 5 4v29c7 0 13 1 17.8 5ZM25.2 9C30 5 37 4 43 4v29c-7 0-13 1-17.8 5Z"
+      />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        d="M1.5 9v28q12-1 20 4h5q8-5 20-4V9"
+      />
+      <path fill="#d8aa62" d="M32 5v16l3-3 3 2V4Z" />
+    </svg>
+    <div>
+      <h1 className="font-serif text-lg font-bold tracking-widest md:text-2xl">
+        我的记事本
+      </h1>
+      <p className="mt-1 hidden text-xs tracking-[0.16em] text-[var(--diary-muted)] md:block">
+        留一点时间给自己
+      </p>
+    </div>
+  </div>
+);
+
 export default function App() {
   const [theme, setTheme] = useState(() => {
     try {
@@ -170,56 +199,56 @@ export default function App() {
       }
     });
   }
+  const unavailable = busy || loading || loadError;
+  const showMobileCover = !entry && !entries.length && !loading && !loadError;
   return (
-    <div className="app-shell min-h-dvh bg-[var(--diary-page)] p-0 text-[var(--diary-text)] md:p-7 lg:p-10">
-      <div className="mx-auto flex h-12 max-w-7xl items-center justify-end px-4 md:px-0">
-        <PwaControls
-          canReload={() => !controller.dirty && !busy && !loading}
-          blocked={controller.dirty || busy || loading}
-        />
-        <label
-          htmlFor="theme-select"
-          className="mr-3 text-xs text-[var(--diary-secondary)]"
-        >
-          主题
-        </label>
-        <select
-          id="theme-select"
-          value={theme}
-          onChange={(event) => setTheme(parseTheme(event.target.value))}
-          className="rounded-lg border border-[var(--diary-border)] bg-[var(--diary-paper)] px-3 py-2 text-sm text-[var(--diary-secondary)]"
-        >
-          <option value="original">原色</option>
-          <option value="green">绿色</option>
-          <option value="red">红色</option>
-        </select>
-      </div>
-      <div className="diary-frame mx-auto flex h-[calc(100dvh-3rem)] max-w-7xl overflow-hidden bg-[var(--diary-paper)] md:h-[calc(100dvh-6.5rem)] md:min-h-[560px] md:rounded-2xl md:border md:border-[var(--diary-border)] lg:h-[calc(100dvh-8rem)]">
-        <aside
-          className={`${entry ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-r border-[var(--diary-border)]/80 bg-[var(--diary-sidebar)] md:w-80`}
-        >
-          <header className="px-7 pb-6 pt-8">
-            <div className="mb-8 flex items-center gap-3">
-              <span
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--diary-logo)] font-serif text-xl text-[var(--diary-logo-text)]"
-                aria-hidden="true"
-              >
-                日
-              </span>
-              <div>
-                <p className="mt-1 text-[10px] tracking-[0.18em] text-[var(--diary-subtle)]">
-                  留一点时间给自己
-                </p>
-              </div>
-            </div>
-            <button
-              disabled={busy || loading || loadError}
-              onClick={create}
-              className="w-full rounded-lg bg-[var(--diary-primary)] px-4 py-3 text-sm text-white transition-colors hover:bg-[var(--diary-primary-hover)]"
+    <div className="app-shell">
+      <header className="diary-header">
+        {brand}
+        <div className="toolbar">
+          <PwaControls
+            canReload={() => !controller.dirty && !busy && !loading}
+            blocked={controller.dirty || busy || loading}
+          />
+          <label className="theme-picker">
+            <span className="size-3.5 rounded-full bg-[var(--diary-primary)]" />
+            <span>主题</span>
+            <Icon name="down" size={14} />
+            <select
+              id="theme-select"
+              aria-label="主题"
+              value={theme}
+              onChange={(event) => setTheme(parseTheme(event.target.value))}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             >
-              ＋ 写日记
+              <option value="original">原色</option>
+              <option value="green">绿色</option>
+              <option value="red">红色</option>
+            </select>
+          </label>
+        </div>
+      </header>
+      <div className="diary-frame">
+        <aside
+          className={`${entry ? "hidden md:flex" : "flex"} sidebar flex-col`}
+        >
+          <div
+            className={`${showMobileCover ? "hidden md:block" : ""} px-6 pb-6 pt-2 md:pt-7`}
+          >
+            <button
+              disabled={unavailable}
+              onClick={create}
+              className="primary-action w-full"
+            >
+              <Icon name="plus" size={20} />
+              写日记
             </button>
-          </header>
+          </div>
+          {showMobileCover && (
+            <div className="md:hidden">
+              <DiaryCover first disabled={busy} onCreate={create} />
+            </div>
+          )}
           {loading ? (
             <p
               role="status"
@@ -243,13 +272,13 @@ export default function App() {
             />
           )}
           <BackupActions
-            disabled={busy || loading || loadError}
+            disabled={unavailable}
             onExport={exportBackup}
             onImport={importBackup}
           />
         </aside>
         <main
-          className={`${entry ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}
+          className={`${entry ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col overflow-y-auto`}
         >
           {message && (
             <div
@@ -273,27 +302,11 @@ export default function App() {
               onDelete={() => setConfirm(true)}
             />
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-              <span
-                className="mb-7 flex h-20 w-20 items-center justify-center rounded-full border border-[var(--diary-accent-border)] bg-[var(--diary-soft)] font-serif text-3xl text-[var(--diary-icon)]"
-                aria-hidden="true"
-              >
-                ✎
-              </span>
-              <p className="mt-5 text-sm leading-8 text-[var(--diary-muted)]">
-                这里，是只属于你的安静角落。
-              </p>
-              <button
-                onClick={create}
-                disabled={busy || loading || loadError}
-                className="mt-8 rounded-lg border border-[var(--diary-selected-border)] px-5 py-2.5 text-sm text-[var(--diary-primary)] hover:bg-[var(--diary-soft)]"
-              >
-                {entries.length > 0 ? "写一篇新日记 ↗" : "写下你的第一篇日记 ↗"}
-              </button>
-              <p className="mt-16 text-[11px] text-[var(--diary-subtle)]">
-                本地保存 · 无需登录 · 自由书写
-              </p>
-            </div>
+            <DiaryCover
+              first={!entries.length}
+              disabled={unavailable}
+              onCreate={create}
+            />
           )}
         </main>
       </div>

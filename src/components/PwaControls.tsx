@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState } from "react";
 import { usePwa } from "../hooks/usePwa";
 import { installInstructions } from "../pwa/install";
@@ -35,16 +36,20 @@ export function PwaControls({
           onClick={() =>
             pwa.canPromptInstall ? void pwa.install() : setHelp(true)
           }
-          className="mr-auto rounded-lg border border-[var(--diary-border)] px-3 py-2 text-xs text-[var(--diary-secondary)]"
+          aria-label={pwa.installing ? "正在安装…" : "安装应用"}
+          className="flex items-center gap-2 rounded-lg p-2 hover:bg-[var(--diary-hover)]"
         >
-          {pwa.installing ? "正在安装…" : "安装应用"}
+          <Icon name="install" />
+          <span className="hidden sm:inline">
+            {pwa.installing ? "正在安装…" : "安装应用"}
+          </span>
         </button>
       )}
       {pwa.needRefresh && later && (
         <button
           type="button"
           onClick={() => setLater(false)}
-          className="mr-3 rounded-lg border border-[var(--diary-border)] px-3 py-2 text-xs text-[var(--diary-secondary)]"
+          className="rounded-lg p-1 text-xs text-[var(--diary-secondary)]"
         >
           更新可用
         </button>

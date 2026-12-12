@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useRef } from "react";
 export function BackupActions({
   disabled,
@@ -10,21 +11,21 @@ export function BackupActions({
 }) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="border-t border-[var(--diary-border)] p-6">
-      <div className="mb-3 flex gap-3">
+    <div className="mx-6 border-t border-[var(--diary-border)] py-6">
+      <div className="mb-4 flex gap-3">
         <button
           disabled={disabled}
           onClick={onExport}
-          className="flex-1 rounded-lg border border-[var(--diary-border)] bg-white px-3 py-2 text-xs text-[var(--diary-secondary)] hover:bg-[var(--diary-hover)]"
+          className="backup-button"
         >
-          ↓ 导出备份
+          <Icon name="download" size={16} /> 导出备份
         </button>
         <button
           disabled={disabled}
           onClick={() => input.current?.click()}
-          className="flex-1 rounded-lg border border-[var(--diary-border)] bg-white px-3 py-2 text-xs text-[var(--diary-secondary)] hover:bg-[var(--diary-hover)]"
+          className="backup-button"
         >
-          ↑ 导入备份
+          <Icon name="upload" size={16} /> 导入备份
         </button>
         <input
           ref={input}
@@ -39,8 +40,11 @@ export function BackupActions({
           }}
         />
       </div>
-      <p className="text-[11px] leading-5 text-[var(--diary-subtle)]">
-        内容仅保存在当前浏览器。清理浏览器数据会丢失日记，请定期导出备份。
+      <p className="flex gap-2 text-xs leading-5 text-[var(--diary-subtle)]">
+        <span className="mt-0.5">
+          <Icon name="lock" size={14} />
+        </span>
+        日记仅保存在此浏览器。清理数据会丢失日记，请定期导出备份。
       </p>
     </div>
   );
