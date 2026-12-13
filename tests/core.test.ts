@@ -133,15 +133,49 @@ describe("手动保存", () => {
   });
 });
 describe("备份校验", () => {
-  it("完整往返保留换行和全部字段", () =>
-    expect(parseBackup(createBackup([entry()]))).toEqual([entry()]));
+  it("使用中文键导出版本 2，重新导入时保留换行和全部字段", () => {
+    const diary = entry();
+    const text = createBackup([diary]);
+    expect(JSON.parse(text)).toEqual({
+      应用标识: "simple-diary",
+      备份版本: 2,
+      导出时间: expect.any(String),
+      日记列表: [
+        {
+          "文章 ID": diary.id,
+          文章标题: diary.title,
+          文章内容: diary.content,
+          文章日期: diary.date,
+          创建时间: diary.createdAt,
+          更新时间: diary.updatedAt,
+        },
+      ],
+    });
+    expect(parseBackup(text)).toEqual([diary]);
+  });
+  it("仍可导入版本 1 的英文键备份", () => {
+    const diary = entry();
+    const text = JSON.stringify({
+      app: "simple-diary",
+      schemaVersion: 1,
+      exportedAt: "2026-10-20T00:00:00.000Z",
+      entries: [diary],
+    });
+    expect(parseBackup(text)).toEqual([diary]);
+  });
   it.each([
     "不是 JSON",
     createBackup([entry(), entry()]),
     createBackup([{ ...entry(), date: "2026-02-30" }]),
     createBackup([{ ...entry(), createdAt: "2026-02-30T00:00:00.000Z" }]),
     JSON.stringify({ app: "other", schemaVersion: 1, entries: [] }),
-  ])("拒绝损坏、重复 ID 或无效日期的文件", (text) =>
+    JSON.stringify({
+      应用标识: "simple-diary",
+      备份版本: 3,
+      导出时间: "2026-10-20T00:00:00.000Z",
+      日记列表: [],
+    }),
+  ])("拒绝损坏、重复 ID、无效日期或版本不受支持的文件", (text) =>
     expect(() => parseBackup(text)).toThrow(),
   );
 });
